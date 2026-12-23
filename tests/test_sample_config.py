@@ -4,8 +4,11 @@ Install jsonschema, then run: python -m unittest discover -s tests
 """
 
 import json
+import subprocess
+import sys
 import unittest
 from pathlib import Path
+from tempfile import TemporaryDirectory
 
 from jsonschema import Draft202012Validator
 
@@ -42,3 +45,34 @@ class DemoSchemaTests(unittest.TestCase):
                 without_key = self.sample.copy()
                 del without_key[key]
                 self.assertFalse(self.validator.is_valid(without_key))
+
+
+class DemoConfigCommandTests(unittest.TestCase):
+    def run_checker(self, contents):
+        with TemporaryDirectory() as directory:
+            path = Path(directory) / "example.json"
+            path.write_text(contents, encoding="utf-8")
+            return subprocess.run(
+                [sys.executable, str(ROOT / "tools" / "validate_demo_config.py"), str(path)],
+                cwd=directory,
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+
+    def test_accepts_the_sample_from_another_working_directory(self):
+        result = self.run_checker((ROOT / "sample-config.json").read_text(encoding="utf-8"))
+        self.assertEqual(result.returncode, 0, result.stderr)
+
+    def test_invalid_json_reports_a_line_and_column(self):
+        result = self.run_checker("{\n ")
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("line 2, column 2", result.stderr)
+
+    def test_schema_error_does_not_print_config_values(self):
+        sample = json.loads((ROOT / "sample-config.json").read_text(encoding="utf-8"))
+        sample["mode"] = "example-private-value"
+        result = self.run_checker(json.dumps(sample))
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("$.mode: failed the const schema rule", result.stderr)
+        self.assertNotIn(sample["mode"], result.stderr)
