@@ -7,6 +7,6 @@ python -m pip install jsonschema
 python tools/validate_demo_config.py sample-config.json
 ```
 
-Replace `sample-config.json` with your own demo JSON path to check a copy. The command exits with status 1 if the file cannot be read, contains invalid JSON, or fails the schema. Schema errors show the field path and the failed rule without printing values from the file.
+Replace `sample-config.json` with your own demo JSON path to check a copy. The command exits with status 1 if the file cannot be read, contains invalid JSON or repeated keys, or fails the schema. Schema errors show the field path and the failed rule without printing values from the file.
 
 Use this command with fictional demo configuration files. The schema has a fixed set of fields and checks the demo settings. Review any free-text notes before sharing them.

@@ -76,3 +76,13 @@ class DemoConfigCommandTests(unittest.TestCase):
         self.assertEqual(result.returncode, 1)
         self.assertIn("$.mode: failed the const schema rule", result.stderr)
         self.assertNotIn(sample["mode"], result.stderr)
+
+    def test_repeated_json_keys_cannot_hide_an_earlier_setting(self):
+        contents = (
+            '{"mode":"production","mode":"demo",'
+            '"documentStorage":"disabled","credentialsIncluded":false}'
+        )
+        result = self.run_checker(contents)
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("a config key appears more than once", result.stderr)
+        self.assertNotIn("production", result.stderr)
