@@ -1,0 +1,29 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "DocuMind AI public demo configuration",
+  "description": "Validates the public example only.",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "const": "./sample-config.schema.json"
+    },
+    "mode": {
+      "const": "demo"
+    },
+    "documentStorage": {
+      "const": "disabled"
+    },
+    "credentialsIncluded": {
+      "const": false
+    },
+    "note": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "mode",
+    "documentStorage",
+    "credentialsIncluded"
+  ],
+  "additionalProperties": false
+}
