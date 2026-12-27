@@ -86,3 +86,8 @@ class DemoConfigCommandTests(unittest.TestCase):
         self.assertEqual(result.returncode, 1)
         self.assertIn("a config key appears more than once", result.stderr)
         self.assertNotIn("production", result.stderr)
+
+    def test_accepts_a_utf8_config_with_a_byte_order_mark(self):
+        sample = (ROOT / "sample-config.json").read_text(encoding="utf-8")
+        result = self.run_checker("\ufeff" + sample)
+        self.assertEqual(result.returncode, 0, result.stderr)

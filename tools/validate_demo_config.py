@@ -32,7 +32,7 @@ def main() -> int:
     schema = json.loads(SCHEMA_PATH.read_text(encoding="utf-8"))
     try:
         config = json.loads(
-            args.config.read_text(encoding="utf-8"), object_pairs_hook=require_unique_keys
+            args.config.read_text(encoding="utf-8-sig"), object_pairs_hook=require_unique_keys
         )
     except DuplicateConfigKey:
         print("Invalid JSON: a config key appears more than once.", file=sys.stderr)
