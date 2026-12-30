@@ -48,9 +48,16 @@ def main() -> int:
 
     errors = list(Draft202012Validator(schema).iter_errors(config))
     if errors:
+        messages = []
         for error in errors:
-            # Validation messages can include values from the input.
-            print(f"{error.json_path}: failed the {error.validator} schema rule.", file=sys.stderr)
+            if error.validator == "required":
+                missing = [name for name in error.validator_value if name not in error.instance]
+                messages.append(f"Add the required fields {', '.join(missing)}.")
+            else:
+                # Schema error messages can include input values.
+                messages.append(f"{error.json_path}: failed the {error.validator} schema rule.")
+        for message in dict.fromkeys(messages):
+            print(message, file=sys.stderr)
         return 1
 
     print("Demo configuration is valid.")

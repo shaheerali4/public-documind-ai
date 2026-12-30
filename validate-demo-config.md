@@ -7,7 +7,7 @@ python -m pip install jsonschema
 python tools/validate_demo_config.py sample-config.json
 ```
 
-Replace `sample-config.json` with your own demo JSON path to check a copy. The checker accepts UTF-8 files with or without a byte order mark. The command exits with status 1 if the file cannot be read, contains invalid JSON or repeated keys, or fails the schema. Schema errors show the field path and the failed rule without printing values from the file.
+Replace `sample-config.json` with your own demo JSON path to check a copy. The checker accepts UTF-8 files with or without a byte order mark. The command exits with status 1 if the file cannot be read, contains invalid JSON or repeated keys, or fails the schema. Schema errors name missing required fields or show the field path and failed rule. The checker keeps values from the file out of its diagnostics.
 
 Use `-` to check JSON from stdin. This lets you validate generated JSON without first saving it.
 

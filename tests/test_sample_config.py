@@ -102,3 +102,11 @@ class DemoConfigCommandTests(unittest.TestCase):
         )
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertIn(b"Demo configuration is valid.", result.stdout)
+
+    def test_lists_schema_field_names_when_required_values_are_missing(self):
+        result = self.run_checker('{"note":"private-example-text"}')
+        self.assertEqual(result.returncode, 1)
+        self.assertEqual(
+            result.stderr.strip(),
+            "Add the required fields mode, documentStorage, credentialsIncluded.",
+        )
