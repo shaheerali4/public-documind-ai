@@ -1,4 +1,5 @@
 {
+  "$schema": "./sample-config.schema.json",
   "mode": "demo",
   "documentStorage": "disabled",
   "credentialsIncluded": false,
