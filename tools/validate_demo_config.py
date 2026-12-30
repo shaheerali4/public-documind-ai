@@ -26,14 +26,16 @@ def require_unique_keys(pairs):
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("config", type=Path, help="Path to the public demo JSON configuration")
+    parser.add_argument("config", help="Path to the public demo JSON configuration, or - for stdin")
     args = parser.parse_args()
 
     schema = json.loads(SCHEMA_PATH.read_text(encoding="utf-8"))
     try:
-        config = json.loads(
-            args.config.read_text(encoding="utf-8-sig"), object_pairs_hook=require_unique_keys
-        )
+        if args.config == "-":
+            contents = sys.stdin.buffer.read().decode("utf-8-sig")
+        else:
+            contents = Path(args.config).read_text(encoding="utf-8-sig")
+        config = json.loads(contents, object_pairs_hook=require_unique_keys)
     except DuplicateConfigKey:
         print("Invalid JSON: a config key appears more than once.", file=sys.stderr)
         return 1

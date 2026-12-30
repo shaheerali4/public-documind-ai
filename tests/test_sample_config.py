@@ -91,3 +91,14 @@ class DemoConfigCommandTests(unittest.TestCase):
         sample = (ROOT / "sample-config.json").read_text(encoding="utf-8")
         result = self.run_checker("\ufeff" + sample)
         self.assertEqual(result.returncode, 0, result.stderr)
+
+    def test_accepts_demo_json_piped_to_standard_input(self):
+        sample = (ROOT / "sample-config.json").read_bytes()
+        result = subprocess.run(
+            [sys.executable, str(ROOT / "tools" / "validate_demo_config.py"), "-"],
+            input=sample,
+            capture_output=True,
+            check=False,
+        )
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn(b"Demo configuration is valid.", result.stdout)
